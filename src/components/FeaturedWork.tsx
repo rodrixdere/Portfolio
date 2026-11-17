@@ -159,17 +159,6 @@ const projects: Project[] = [
       es: "Sitio para una empresa costarricense de cartelería digital, enfocado en presentar sus servicios y su portafolio con una interfaz moderna y con movimiento. Diseñado, construido y desplegado por mi cuenta.",
     },
   },
-  {
-    num: "05",
-    name: "CABINANCE",
-    tags: "FULLSTACK / NEXT.JS · FASTAPI · POSTGRESQL · DOCKER",
-    url: "https://cabinance.app",
-    image: "/projects/cabinance.png",
-    desc: {
-      en: "Personal-finance SaaS for managing budgets, savings and recurring payments. Built and operated end to end, with a focus on user data isolation, authentication, security and reliable deployment.",
-      es: "SaaS de finanzas personales para manejar presupuestos, ahorros y pagos recurrentes. Construido y operado de extremo a extremo, con foco en el aislamiento de datos de cada usuario, la autenticación, la seguridad y un despliegue confiable.",
-    },
-  },
 ];
 
 // La vista previa renderiza el sitio real a resolución desktop
