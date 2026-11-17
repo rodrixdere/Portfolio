@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import emailjs from '@emailjs/browser'
 import { useLang } from '../useLang'
 import styles from './Contact.module.css'
@@ -48,7 +49,9 @@ export default function Contact() {
 
     const errs = validate(formRef.current)
     if (Object.keys(errs).length > 0) {
-      setErrors(errs)
+      // Render ya, así el campo tiene aria-invalid y su error cuando llega el foco y el lector lo lee
+      flushSync(() => setErrors(errs))
+      formRef.current.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
       return
     }
 

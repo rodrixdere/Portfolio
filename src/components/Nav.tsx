@@ -72,7 +72,8 @@ export default function Nav() {
         </div>
       </nav>
 
-      <div className={`${styles.dropdown} ${menuOpen ? styles.dropdownOpen : ''}`}>
+      {/* Cerrado sigue en el DOM con altura 0: inert saca sus enlaces del Tab */}
+      <div className={`${styles.dropdown} ${menuOpen ? styles.dropdownOpen : ''}`} {...(menuOpen ? {} : { inert: '' })}>
         <a href="#about" className={styles.dropdownLink} onClick={close}>{t.nav.about}</a>
         <a href="#work" className={styles.dropdownLink} onClick={close}>{t.nav.work}</a>
         <a href="#contact" className={styles.dropdownLink} onClick={close}>{t.nav.contact}</a>

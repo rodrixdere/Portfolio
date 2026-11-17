@@ -325,7 +325,7 @@ export default function Services() {
             </button>
           </nav>
 
-          <div className={`${styles.dropdown} ${menuOpen ? styles.dropdownOpen : ""}`}>
+          <div className={`${styles.dropdown} ${menuOpen ? styles.dropdownOpen : ""}`} {...(menuOpen ? {} : { inert: "" })}>
             <a href="#sitios" className={styles.dropdownLink} onClick={() => setMenuOpen(false)}>
               SITIOS
             </a>

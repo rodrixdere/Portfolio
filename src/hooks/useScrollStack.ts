@@ -7,6 +7,8 @@ gsap.registerPlugin(ScrollTrigger)
 // Evita refreshes bruscos en móvil cuando la barra de dirección
 // del navegador se colapsa/expande al scrollear
 ScrollTrigger.config({ ignoreMobileResize: true })
+// ScrollTrigger guarda scrollRestoration al cargar y lo repone en cada refresh: pisaría el 'manual' de main.tsx
+ScrollTrigger.clearScrollMemory('manual')
 
 export function useScrollStack() {
   useEffect(() => {
