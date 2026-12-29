@@ -121,13 +121,25 @@ const projects: Project[] = [
     name: "AULA JOVEN",
     tags: "FULLSTACK / REACT · NODE.JS · POSTGRESQL · SUPABASE",
     url: "https://aulajoven.org",
+    image: "/projects/aula-joven.webp",
     desc: {
-      en: "Educational platform built for a Costa Rican foundation to replace their paper-based workflow. Built end to end, including course management, enrollment, authentication and role-based access for students, teachers and administrators.",
-      es: "Plataforma educativa construida para una fundación costarricense para reemplazar su flujo de trabajo en papel. Hecha de extremo a extremo: gestión de cursos, matrícula, autenticación y acceso por rol para estudiantes, profesores y administradores.",
+      en: "Educational platform built for a Costa Rican foundation to replace their paper-based workflow. Built end to end, including course management, enrollment, authentication and role-based access for students, teachers and administrators. Shown here: the student view, with test data.",
+      es: "Plataforma educativa construida para una fundación costarricense para reemplazar su flujo de trabajo en papel. Hecha de extremo a extremo: gestión de cursos, matrícula, autenticación y acceso por rol para estudiantes, profesores y administradores. En la imagen, la vista del estudiante con datos de prueba.",
     },
   },
   {
     num: "02",
+    name: "iKS",
+    tags: "FREELANCE / ASTRO · TYPESCRIPT · CLOUDFLARE WORKERS · GROQ API",
+    url: "https://iks.services",
+    image: "/projects/iks.webp",
+    desc: {
+      en: "Bilingual website for a Costa Rican recruiting firm. I designed and built it on my own. Vacancies come from the system the firm already uses, get translated automatically with a second model checking each line, and the site updates itself when one opens or closes.",
+      es: "Sitio bilingüe para una firma costarricense de reclutamiento, diseñado y construido por mi cuenta. Las vacantes salen del sistema que la firma ya usa, se traducen solas con un segundo modelo que revisa cada línea, y el sitio se actualiza cuando una abre o cierra.",
+    },
+  },
+  {
+    num: "03",
     name: "DOCWIZARD",
     tags: "OPEN SOURCE / NODE.JS · TYPESCRIPT · GROQ API",
     url: "https://www.npmjs.com/package/docwizard",
@@ -140,7 +152,7 @@ const projects: Project[] = [
     },
   },
   {
-    num: "03",
+    num: "04",
     name: "COBBLE LABS",
     tags: "FRONTEND / NEXT.JS · REACT · TYPESCRIPT · TAILWIND",
     url: "https://cobble-lab.com",
@@ -150,7 +162,7 @@ const projects: Project[] = [
     },
   },
   {
-    num: "04",
+    num: "05",
     name: "PYPMEDIACR",
     tags: "FRONTEND / REACT · TYPESCRIPT",
     url: "https://pypmedia.vercel.app/",
@@ -234,7 +246,7 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
         </span>
         <span className={styles.chromeUrl}>{chromeText}</span>
         {/* El punto verde solo si de verdad se está embebiendo el sitio */}
-        {hasPreview && (
+        {hasPreview && !showImage && (
           <span className={styles.chromeLive}>
             <span className={styles.liveDot} />
             LIVE
@@ -256,6 +268,8 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
             <img
               src={project.image}
               alt=""
+              width={PREVIEW_W}
+              height={PREVIEW_H}
               className={styles.shot}
               loading="lazy"
               onError={() => setImgFailed(true)}
