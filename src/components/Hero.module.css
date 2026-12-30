@@ -5,6 +5,8 @@
   min-height: 600px;
   background: #000;
   overflow: hidden;
+  /* Arrastrar de lado mueve las partículas; hacia arriba y abajo sigue siendo scroll */
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
 }
@@ -31,6 +33,9 @@
   font-size: clamp(56px, 12vw, 160px);
   font-weight: 800;
   color: #fff;
+  /* Contorno por fuera: se lee igual sobre el sol que sobre las estrellas */
+  -webkit-text-stroke: 0.09em #000;
+  paint-order: stroke fill;
   line-height: 0.88;
   letter-spacing: -1px;
   display: block;
@@ -40,7 +45,9 @@
   font-family: 'Barlow Condensed', sans-serif;
   font-size: clamp(56px, 12vw, 160px);
   font-weight: 800;
-  color: #2a2a2a;
+  color: var(--name-2);
+  -webkit-text-stroke: 0.09em #000;
+  paint-order: stroke fill;
   line-height: 1.05;
   letter-spacing: -1px;
   display: block;
@@ -53,8 +60,9 @@
   color: #fff;
   letter-spacing: 4px;
   text-transform: uppercase;
-  margin-top: 10px;
-  display: block;
+  margin-top: 14px;
+  -webkit-text-stroke: 0.16em #000;
+  paint-order: stroke fill;
 }
 
 /* ── DESC — absolute bottom-right on desktop ── */
@@ -63,14 +71,17 @@
   z-index: 10;
   bottom: 72px;
   right: var(--margin);
-  max-width: 260px;
+  max-width: 300px;
+  padding: 20px;
+  background: #000;
+  clip-path: polygon(0 3%, 100% 0, 98% 100%, 2% 97%);
 }
 
 .desc p {
   font-family: var(--font-body);
   font-size: 13px;
-  color: #a6a6a6;
-  line-height: 1.85;
+  color: #d6d6d6;
+  line-height: 1.75;
 }
 
 .descActions {
@@ -94,14 +105,14 @@
   display: inline-block;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #000;
-  background: #fff;
+  color: var(--on-accent);
+  background: var(--accent);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 7px 12px;
   transition: background 0.2s;
 }
-.cvBtn:hover { background: #ccc; }
+.cvBtn:hover { background: var(--hover); color: #000; }
 
 /* ── FOOTER ── */
 .footer {
@@ -111,7 +122,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 14px var(--margin);
-  border-top: 0.5px solid #111;
+  background: #000;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -122,7 +133,7 @@
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #8a8a8a;
+  color: #a6a6a6;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -144,7 +155,7 @@
 .clock {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #8a8a8a;
+  color: #a6a6a6;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -157,14 +168,7 @@
     overflow: visible; /* allow dropdown to show */
   }
 
-  /* El bloque se apoya abajo, sobre el footer: arriba queda el aire para las
-     partículas en vez de un hueco muerto debajo de los botones */
-  .nameBlock {
-    flex: 0 0 auto;
-    margin-top: auto;
-    padding-top: 32px;
-    margin-bottom: 24px;
-  }
+  .nameBlock { flex: none; margin-top: 6px; }
 
   /* "Horvilleur" mide ~3.5em en Barlow Condensed: así llena el ancho útil sin pasarse del margen */
   .name1,
@@ -174,7 +178,8 @@
 
   .jobTitle {
     font-size: clamp(14px, 4vw, 22px);
-    letter-spacing: 3px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
     margin-top: 12px;
   }
 
@@ -182,14 +187,15 @@
     position: relative;
     bottom: auto;
     right: auto;
-    max-width: calc(46ch + 2 * var(--margin));
-    padding: 0 var(--margin);
-    margin-bottom: 32px;
+    max-width: 46ch;
+    /* El hueco de arriba es para la figura */
+    margin: var(--hero-gap) 12px 16px;
+    padding: 18px calc(var(--margin) - 12px) 20px;
   }
 
   .desc p {
     font-size: 15px;
-    line-height: 1.65;
+    line-height: 1.55;
   }
 
   .descActions {
@@ -219,7 +225,6 @@
   .projectLogs:active,
   .cvBtn:active { transform: scale(0.98); }
 
-  .footer { margin-top: 0; }
 }
 
 @media (max-width: 340px) {

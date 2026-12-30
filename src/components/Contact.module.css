@@ -1,27 +1,16 @@
 .contact {
+  overflow: clip;
   background: #000;
-  padding: calc(var(--nav-h) + 48px) var(--margin) 100px;
-  border-top: 0.5px solid #1a1a1a;
-  /* Llena el viewport completo: al deslizarse sobre Proyectos
-     lo cubre entero y queda como pantalla final */
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  /* safe: cuando el contenido pasa el alto del viewport, centrarlo lo empuja
-     por arriba y el título termina debajo del nav fijo. Con safe se alinea
-     al inicio en vez de recortarse. */
-  justify-content: safe center;
+  padding-top: calc(var(--cut) + 56px);
 }
 
-.label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #8a8a8a;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  display: block;
-  margin-bottom: 48px;
+.inner {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--margin);
 }
+
+.mark { bottom: -190px; left: 12%; }
 
 .grid {
   display: grid;
@@ -32,12 +21,11 @@
 
 .heading {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: clamp(36px, 5vw, 64px);
+  font-size: clamp(60px, 10vw, 150px);
   font-weight: 900;
   color: #fff;
-  line-height: 1;
-  margin-bottom: 40px;
-  letter-spacing: 3px;
+  line-height: 0.9;
+  margin-bottom: 28px;
 }
 
 .links {
@@ -54,12 +42,12 @@
   letter-spacing: 2px;
   padding: 8px 0;
   display: block;
-  border-bottom: 0.5px solid #1a1a1a;
-  transition: opacity 0.2s, padding-left 0.2s;
+  border-bottom: 1px solid #333;
+  transition: color 0.2s, padding-left 0.2s;
   line-height: 1.2;
 }
-.link:first-child { border-top: 0.5px solid #1a1a1a; }
-.link:hover { opacity: 0.5; padding-left: 6px; }
+.link:first-child { border-top: 1px solid #333; }
+.link:hover { color: var(--accent); padding-left: 14px; }
 
 .cvBtn {
   display: flex;
@@ -67,7 +55,7 @@
   justify-content: space-between;
   width: 100%;
   padding: 16px 20px;
-  border: 0.5px solid #333;
+  border: 1px solid #777;
   font-family: 'Barlow Condensed', sans-serif;
   font-size: 16px;
   font-weight: 800;
@@ -82,9 +70,11 @@
 .form {
   display: flex;
   flex-direction: column;
+  padding: 0;
 }
 
-.field { border-bottom: 0.5px solid #222; }
+.field { border-bottom: 1px solid #777; }
+.field:focus-within { border-bottom-color: var(--accent); }
 
 .fieldLabel {
   display: block;
@@ -92,7 +82,7 @@
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #9a9a9a;
+  color: #b0b0b0;
   padding-top: 14px;
 }
 
@@ -103,14 +93,14 @@
   border: none;
   outline: none;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 16px;
   color: #fff;
   padding: 6px 0 14px;
   resize: none;
 }
 
 .input::placeholder,
-.textarea::placeholder { color: #8a8a8a; }
+.textarea::placeholder { color: #8f8f8f; }
 
 .textarea { min-height: 76px; }
 
@@ -118,8 +108,8 @@
   margin-top: 32px;
   width: 100%;
   padding: 20px 28px;
-  background: #fff;
-  color: #000;
+  background: var(--accent);
+  color: var(--on-accent);
   border: none;
   font-family: 'Barlow Condensed', sans-serif;
   font-size: 18px;
@@ -129,10 +119,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  cursor: none;
   transition: background 0.2s, opacity 0.2s;
 }
-.btn:hover { background: #e8e8e8; }
+.btn:hover { background: var(--hover); color: #000; }
 .btn:disabled { opacity: 0.5; }
 .btnArrow { font-size: 20px; font-weight: 400; }
 
@@ -148,18 +137,17 @@
   }
 }
 
-/* La seccion tiene que caber en el viewport: es la ultima del apilado
-   y, si se pasa de alto, su cabecera queda debajo del nav fijo */
 @media (max-width: 600px) {
   .contact {
-    padding: 64px var(--margin) 20px;
+    padding-top: calc(var(--cut) + 34px);
   }
 
-  .grid { gap: 22px; }
+  .grid { gap: 26px; }
+  .mark { --mark: 92px; bottom: -130px; left: 28px; }
 
   .heading {
-    font-size: clamp(32px, 9vw, 52px);
-    margin-bottom: 18px;
+    font-size: 17vw;
+    margin-bottom: 14px;
   }
 
   .link {
@@ -174,23 +162,20 @@
 }
 
 /* ── EMAIL STATUS STATES ── */
-.btnSuccess {
-  background: #22c55e;
-  color: #000;
-}
-.btnSuccess:hover { background: #16a34a; }
+.btnSuccess,
+.btnSuccess:disabled { background: #fff; color: #000; opacity: 1; }
 
 .btnError {
-  background: #ef4444;
-  color: #fff;
+  background: #ff7d86;
+  color: #000;
 }
-.btnError:hover { background: #dc2626; }
+.btnError:hover { background: #fff; }
 
 .resetBtn {
   margin-top: 12px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #9a9a9a;
+  color: #b0b0b0;
   background: transparent;
   border: none;
   letter-spacing: 0.1em;
@@ -198,7 +183,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   transition: color 0.2s;
-  cursor: none;
   padding: 0;
 }
 .resetBtn:hover { color: #fff; }
@@ -213,7 +197,7 @@
 .fieldError {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #ef4444;
+  color: #ff7d86;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   display: block;
@@ -221,5 +205,42 @@
 }
 
 .field.fieldInvalid {
-  border-bottom-color: #ef4444;
+  border-bottom-color: #ff7d86;
 }
+
+/* ── CARTEL DE MENSAJE ENVIADO ── */
+.victory {
+  position: fixed;
+  inset: 50% -5vw auto;
+  z-index: 200;
+  translate: 0 -50%;
+  padding: 24px 0;
+  text-align: center;
+  pointer-events: none;
+  background: var(--accent);
+  border-block: 10px solid #000;
+  rotate: -5deg;
+  animation: victory 4.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.victory span {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 10vw, 150px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--on-accent);
+}
+
+@keyframes victory {
+  0% { transform: translateX(-110%); }
+  14%, 84% { transform: none; }
+  100% { transform: translateX(110%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .victory { animation: none; }
+}
+
+/* ── CARA ORIGINAL ── */
+:global([data-skin='base']) .inner { padding-bottom: 150px; }
+:global([data-skin='base']) .grid { position: relative; z-index: 1; }
+:global([data-skin='base']) .heading { font-size: clamp(44px, 5vw, 64px); letter-spacing: 3px; }

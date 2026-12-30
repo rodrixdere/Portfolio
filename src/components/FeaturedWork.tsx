@@ -3,7 +3,7 @@ import {
   useRef,
   useState,
   CSSProperties,
-  MouseEvent,
+  PointerEvent,
   ReactNode,
 } from "react";
 import { Lang } from "../i18n";
@@ -14,6 +14,8 @@ interface Project {
   num: string;
   name: string;
   tags: string;
+  /* Nombres tal como salen en Toolkit: ahí se encienden al elegir el proyecto */
+  stack: string[];
   url: string;
   /* Screenshot estático en /public/projects/ — se usa en vez del iframe
      cuando el sitio no puede embeberse (X-Frame-Options, caídas, etc.) */
@@ -115,21 +117,22 @@ function DocwizardTerminal() {
   );
 }
 
-const projects: Project[] = [
+export const projects: Project[] = [
   {
     num: "01",
     name: "AULA JOVEN",
+    stack: ["React", "Vite", "Tailwind CSS", "Node.js", "Express.js", "JWT", "PostgreSQL", "Supabase", "Vercel", "Railway", "Git / GitHub"],
     tags: "FULLSTACK / REACT · NODE.JS · POSTGRESQL · SUPABASE",
     url: "https://aulajoven.org",
-    image: "/projects/aula-joven.webp",
     desc: {
-      en: "Educational platform built for a Costa Rican foundation to replace their paper-based workflow. Built end to end, including course management, enrollment, authentication and role-based access for students, teachers and administrators. Shown here: the student view, with test data.",
-      es: "Plataforma educativa construida para una fundación costarricense para reemplazar su flujo de trabajo en papel. Hecha de extremo a extremo: gestión de cursos, matrícula, autenticación y acceso por rol para estudiantes, profesores y administradores. En la imagen, la vista del estudiante con datos de prueba.",
+      en: "Educational platform built for a Costa Rican foundation to replace their paper-based workflow. Built end to end, including course management, enrollment, authentication and role-based access for students, teachers and administrators.",
+      es: "Plataforma educativa construida para una fundación costarricense para reemplazar su flujo de trabajo en papel. Hecha de extremo a extremo: gestión de cursos, matrícula, autenticación y acceso por rol para estudiantes, profesores y administradores.",
     },
   },
   {
     num: "02",
     name: "iKS",
+    stack: ["Astro", "HTML & CSS", "TypeScript", "Groq API", "Cloudflare", "Git / GitHub"],
     tags: "FREELANCE / ASTRO · TYPESCRIPT · CLOUDFLARE WORKERS · GROQ API",
     url: "https://iks.services",
     image: "/projects/iks.webp",
@@ -141,6 +144,7 @@ const projects: Project[] = [
   {
     num: "03",
     name: "DOCWIZARD",
+    stack: ["Node.js", "TypeScript", "Groq API", "Git / GitHub"],
     tags: "OPEN SOURCE / NODE.JS · TYPESCRIPT · GROQ API",
     url: "https://www.npmjs.com/package/docwizard",
     noPreview: true,
@@ -154,6 +158,7 @@ const projects: Project[] = [
   {
     num: "04",
     name: "COBBLE LABS",
+    stack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "OAuth", "Cloudflare", "GitHub Actions", "Vitest", "Git / GitHub"],
     tags: "FRONTEND / NEXT.JS · REACT · TYPESCRIPT · TAILWIND",
     url: "https://cobble-lab.com",
     desc: {
@@ -164,6 +169,7 @@ const projects: Project[] = [
   {
     num: "05",
     name: "PYPMEDIACR",
+    stack: ["React", "TypeScript", "Tailwind CSS", "Vite", "GSAP", "Leaflet", "Vercel", "Git / GitHub"],
     tags: "FRONTEND / REACT · TYPESCRIPT",
     url: "https://pypmedia.vercel.app/",
     desc: {
@@ -178,10 +184,11 @@ const projects: Project[] = [
 const PREVIEW_W = 1440;
 const PREVIEW_H = 900;
 const LENS_SIZE = 180;
+const TOUCH = window.matchMedia("(hover: none)").matches;
 
 function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
   const vpRef = useRef<HTMLDivElement>(null);
-  const [lens, setLens] = useState<{ x: number; y: number } | null>(null);
+  const [moved, setLens] = useState<{ x: number; y: number } | null>(null);
   const [vp, setVp] = useState({ w: 0, h: 0 });
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -198,10 +205,10 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
 
   // Las previews quedan siempre en blanco y negro: cada sitio trae su propia
   // paleta y colorearlas rompe la unidad de la sección. El color real aparece
-  // solo bajo el lente, en desktop.
+  // solo bajo el lente: sigue al mouse, y en el teléfono se arrastra con el dedo.
   const hasPreview = !project.noPreview;
 
-  const onMouseMove = (e: MouseEvent) => {
+  const onPointer = (e: PointerEvent) => {
     // Sin preview no hay nada que revelar — el lente solo estorbaría
     if (!hasPreview) return;
     const rect = vpRef.current?.getBoundingClientRect();
@@ -213,13 +220,16 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
     ? project.chromeLabel[lang]
     : new URL(project.url).hostname.replace(/^www\./, "");
   const scale = vp.w / PREVIEW_W;
-  const R = LENS_SIZE / 2;
+  const lensSize = Math.min(LENS_SIZE, vp.h * 0.6);
+  const R = lensSize / 2;
+  // Sin hover nadie descubriría el lente: en táctil arranca puesto
+  const lens = moved ?? (TOUCH && hasPreview && vp.w > 0 ? { x: vp.w * 0.7, y: vp.h * 0.45 } : null);
 
   // Capa B/N con agujero circular en el mouse: rectángulo horario +
   // círculo antihorario = hueco (fill-rule nonzero). En el hueco se ve
   // el contenido con sus colores reales.
   const bwClip = lens
-    ? `path("M0 0H${vp.w}V${vp.h}H0Z M${(lens.x - R).toFixed(1)} ${lens.y.toFixed(1)}a${R} ${R} 0 1 0 ${LENS_SIZE} 0a${R} ${R} 0 1 0 -${LENS_SIZE} 0Z")`
+    ? `path("M0 0H${vp.w}V${vp.h}H0Z M${(lens.x - R).toFixed(1)} ${lens.y.toFixed(1)}a${R} ${R} 0 1 0 ${lensSize} 0a${R} ${R} 0 1 0 -${lensSize} 0Z")`
     : undefined;
 
   const showImage = !!project.image && !imgFailed;
@@ -232,10 +242,10 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
       className={styles.card}
       aria-label={
         lang === "es"
-          ? `${project.name} — abrir proyecto en una pestaña nueva`
-          : `${project.name} — open project in a new tab`
+          ? `${project.name}: abrir proyecto en una pestaña nueva`
+          : `${project.name}: open project in a new tab`
       }
-      onMouseLeave={() => setLens(null)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setLens(null)}
     >
       {/* Barra estilo navegador — integra la preview al lenguaje del sitio */}
       <div className={styles.chrome} aria-hidden="true">
@@ -249,12 +259,12 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
         {hasPreview && !showImage && (
           <span className={styles.chromeLive}>
             <span className={styles.liveDot} />
-            LIVE
+            {lang === "es" ? "EN LÍNEA" : "LIVE"}
           </span>
         )}
       </div>
 
-      <div className={styles.viewport} ref={vpRef} onMouseMove={onMouseMove}>
+      <div className={styles.viewport} ref={vpRef} onPointerDown={onPointer} onPointerMove={onPointer}>
         {/* Fondo tipográfico — visible mientras carga el iframe, y estado
             definitivo de los proyectos que no son un sitio web */}
         <div className={styles.placeholder} aria-hidden={!project.diagram}>
@@ -307,7 +317,7 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
           <span
             className={styles.lensRing}
             aria-hidden="true"
-            style={{ left: lens.x - R, top: lens.y - R }}
+            style={{ left: lens.x - R, top: lens.y - R, width: lensSize, height: lensSize }}
           />
         )}
 
@@ -321,29 +331,31 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
   );
 }
 
-export default function FeaturedWork() {
-  const { t, lang } = useLang();
+// Portada de los proyectos: queda fija y ellos le pasan por encima
+export function WorkIntro() {
+  const { t } = useLang();
 
   return (
-    <section className={styles.work} id="work">
-      <span className={styles.label}>{t.work.label}</span>
-
-      {/* Índice: los proyectos de un vistazo, sin bajar por toda la pila
-          sticky ni esperar animaciones */}
+    <section className={styles.head} id="work">
+      <h2 className={styles.label}>{t.work.label}</h2>
       <nav className={styles.index} aria-label={t.work.indexLabel}>
         {projects.map((p) => (
-          <a
-            key={p.num}
-            href={`#project-${p.num}`}
-            className={styles.indexItem}
-          >
+          <a key={p.num} href={`#project-${p.num}`} className={styles.indexItem}>
             <span className={styles.indexNum}>{p.num}</span>
             <span className={styles.indexName}>{p.name}</span>
             <span className={styles.indexTag}>{p.tags.split(" / ")[0]}</span>
           </a>
         ))}
       </nav>
+    </section>
+  );
+}
 
+export default function FeaturedWork() {
+  const { t, lang } = useLang();
+
+  return (
+    <section className={styles.work} id="projects" aria-label={t.work.label}>
       {projects.map((p, i) => (
         <article
           key={p.num}

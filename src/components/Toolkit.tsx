@@ -1,5 +1,9 @@
+import { useState, type CSSProperties } from "react";
 import { useLang } from "../useLang";
+import { projects } from "./FeaturedWork";
 import Credentials from "./Credentials";
+import { HiddenMark } from "./Hunt";
+import { Ghost } from "./Symbols";
 import styles from "./Toolkit.module.css";
 
 const IconSvg = ({ children }: { children: React.ReactNode }) => (
@@ -113,6 +117,8 @@ const tools = [
           </IconSvg>
         ),
       },
+      { name: "Astro", icon: <TextIcon label="A" size={13} /> },
+      { name: "HTML & CSS", icon: <TextIcon label="</>" size={9} /> },
       { name: "TypeScript", icon: <TextIcon label="TS" /> },
       { name: "JavaScript", icon: <TextIcon label="JS" /> },
       {
@@ -147,6 +153,20 @@ const tools = [
           </svg>
         ),
       },
+      {
+        name: "Vite",
+        icon: (
+          <IconSvg>
+            <path
+              transform="scale(0.5) translate(-14 0)"
+              d="M40.151 45.71c-.663.844-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.493c-.92 0-1.457-1.04-.92-1.788l7.479-10.471c1.07-1.498 0-3.578-1.842-3.578H15.443c-.92 0-1.456-1.04-.92-1.788l9.696-13.576c.213-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.472c-1.07 1.497 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.087.89 1.83L40.153 45.712z"
+              fill="currentColor"
+            />
+          </IconSvg>
+        ),
+      },
+      { name: "Three.js", icon: <TextIcon label="3D" size={11} /> },
+      { name: "Leaflet", icon: <TextIcon label="MAP" size={8} /> },
     ],
   },
   {
@@ -239,6 +259,9 @@ const tools = [
           </IconSvg>
         ),
       },
+      { name: "OAuth", icon: <TextIcon label="ID" size={11} /> },
+      { name: "Groq API", icon: <TextIcon label="AI" size={11} /> },
+      { name: "SQLAlchemy", icon: <TextIcon label="ORM" size={8} /> },
       {
         name: "PostgreSQL",
         icon: (
@@ -401,6 +424,8 @@ const tools = [
           </IconSvg>
         ),
       },
+      { name: "Railway", icon: <TextIcon label="RW" size={10} /> },
+      { name: "GitHub Actions", icon: <TextIcon label="CI" size={11} /> },
       {
         name: "Bash",
         icon: (
@@ -489,6 +514,7 @@ const tools = [
           </IconSvg>
         ),
       },
+      { name: "C++", icon: <TextIcon label="C++" size={8} /> },
       { name: "SQL", icon: <TextIcon label="SQL" size={8} /> },
       {
         name: "pytest",
@@ -574,20 +600,58 @@ const tools = [
 
 export default function Toolkit() {
   const { t, lang } = useLang();
+  const [picked, setPicked] = useState<string | null>(null);
+  const project = projects.find((p) => p.num === picked);
+  // Lo que usa el proyecto, en el orden en que se lee: así se enciende en cadena
+  const lit = tools
+    .flatMap((group) => group.items.map((item) => item.name))
+    .filter((name) => project?.stack.includes(name));
 
   return (
     <section className={styles.toolkit} id="toolkit">
+      <Ghost of="joker" />
+      <HiddenMark spot="toolkit" className={styles.mark} />
       <div className={styles.inner}>
-        <span className={styles.label}>{t.toolkit.label}</span>
+        <h2 className={styles.label}>{t.toolkit.label}</h2>
+        <div className={styles.picker}>
+          <p className={styles.pickerHint} id="toolkit-pick">{t.toolkit.pick}</p>
+          <div className={styles.chips} role="group" aria-labelledby="toolkit-pick">
+            {projects.map((p) => (
+              <button
+                key={p.num}
+                type="button"
+                className={styles.chip}
+                aria-pressed={p.num === picked}
+                onClick={() => setPicked(p.num === picked ? null : p.num)}
+              >
+                {p.name}
+              </button>
+            ))}
+            {project && (
+              <a href={`#project-${project.num}`} className={styles.pickerLink}>
+                {t.toolkit.view}
+              </a>
+            )}
+          </div>
+        </div>
         <div className={styles.grid}>
+          {/* Los key vuelven a montar: la animación se repite con cada proyecto */}
+          {picked && <span key={picked} className={styles.slash} aria-hidden="true" />}
           {tools.map((group) => (
             <div key={group.key} className={styles.group}>
               <h3 className={styles.groupTitle}>{group.category[lang]}</h3>
               <ul className={styles.list}>
                 {group.items.map((item) => (
-                  <li key={item.name} className={styles.item}>
-                    <span className={styles.iconWrap}>{item.icon}</span>
-                    <span className={styles.itemName}>{item.name}</span>
+                  <li
+                    key={item.name}
+                    className={styles.item}
+                    data-lit={project ? lit.includes(item.name) : undefined}
+                    style={{ "--n": lit.indexOf(item.name) } as CSSProperties}
+                  >
+                    <span key={lit.includes(item.name) ? picked : "off"} className={styles.tool}>
+                      <span className={styles.iconWrap}>{item.icon}</span>
+                      <span className={styles.itemName}>{item.name}</span>
+                    </span>
                   </li>
                 ))}
               </ul>

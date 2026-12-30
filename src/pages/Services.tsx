@@ -31,18 +31,12 @@ interface Site {
 const sites: Site[] = [
   {
     num: "01",
-    name: "GEORGE ANGULO FITNESS",
-    url: "https://georgeangulofitness.com",
-    desc: "Marca de fitness: sus programas, servicios y contacto directo de clientes, todo desde el celular.",
-  },
-  {
-    num: "02",
     name: "PYP MEDIA",
     url: "https://pypmedia.vercel.app/",
     desc: "Productora audiovisual: muestra su trabajo y recibe consultas de nuevos proyectos.",
   },
   {
-    num: "03",
+    num: "02",
     name: "AULA JOVEN",
     url: "https://aulajoven.org",
     desc: "Fundación educativa: cursos y matrícula de estudiantes completamente en línea.",
@@ -179,7 +173,7 @@ const packs: Pack[] = [
       "Preparada para aparecer en Google",
       "Estadísticas de visitas",
     ],
-    time: "1–2 semanas",
+    time: "1-2 semanas",
   },
   {
     tag: "PREMIUM",
@@ -283,6 +277,7 @@ const reasons = [
 
 export default function Services() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const descRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.documentElement.lang = "es";
@@ -301,7 +296,7 @@ export default function Services() {
       <main className={styles.page}>
         {/* ── HERO — misma estructura que el hero del portafolio ── */}
         <section className={styles.hero}>
-          <ParticleCanvas />
+          <ParticleCanvas below={descRef} from={0.6} />
 
           <nav className={styles.nav}>
             <span className={styles.logo}>RODRIGO HORVILLEUR · SITIOS WEB</span>
@@ -355,7 +350,7 @@ export default function Services() {
             <p className={styles.tagline}>PARA NEGOCIOS LOCALES · COSTA RICA</p>
           </div>
 
-          <div className={styles.heroDesc}>
+          <div ref={descRef} className={styles.heroDesc}>
             <p>
               Tu propio dominio, botón de WhatsApp y presencia en Google. Vos
               atendés tu negocio; tu sitio te consigue clientes.

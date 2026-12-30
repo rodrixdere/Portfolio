@@ -123,6 +123,7 @@
 }
 
 .demoLink {
+  padding: 6px 0;
   font-family: var(--font-mono);
   font-size: 12px;
   color: #9a9a9a;
@@ -658,6 +659,7 @@
 }
 
 .footer a {
+  padding: 6px 0;
   color: #8a8a8a;
   transition: color 0.2s;
 }
@@ -751,7 +753,7 @@
     right: auto;
     max-width: 100%;
     padding: 0 var(--margin);
-    margin-bottom: 28px;
+    margin-bottom: min(86vw, 520px); /* acá van las manos */
   }
 
   .heroFooter { margin-top: auto; }

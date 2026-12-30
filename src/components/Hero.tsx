@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import ParticleCanvas from './ParticleCanvas'
 import { useLang } from '../useLang'
+import { SKINS } from '../skins'
+import { useSkin } from './Skins'
 import styles from './Hero.module.css'
 
 export default function Hero() {
   const { t } = useLang()
   const [time, setTime] = useState('')
+  const { skin } = useSkin()
+  const { figure, tint } = SKINS[skin]
   const nameRef = useRef<HTMLDivElement>(null)
+  const descRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const tick = () => setTime(new Date().toLocaleTimeString('en-US', { hour12: false }))
@@ -17,7 +22,7 @@ export default function Hero() {
 
   return (
     <section className={styles.hero} id="home">
-      <ParticleCanvas portraitAnchor={nameRef} />
+      <ParticleCanvas key={skin} shape={figure} tint={tint} below={nameRef} above={descRef} />
 
       {/* El nav es global y fijo (components/Nav.tsx): acá solo su espacio */}
       <div className={styles.navSpacer} />
@@ -30,7 +35,7 @@ export default function Hero() {
         <p className={styles.jobTitle}>{t.hero.title}</p>
       </div>
 
-      <div className={styles.desc}>
+      <div className={styles.desc} ref={descRef}>
         <p>{t.hero.desc}</p>
         <div className={styles.descActions}>
           <a href="#work" className={styles.projectLogs}>{t.hero.logs}</a>

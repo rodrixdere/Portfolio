@@ -12,8 +12,11 @@ const LangContext = createContext<LangContextValue | null>(null)
 const STORAGE_KEY = 'portfolio-lang'
 
 function getInitialLang(): Lang {
-  const stored = localStorage.getItem(STORAGE_KEY)
-  if (stored === 'en' || stored === 'es') return stored
+  // Con el almacenamiento bloqueado, el navegador tira un error con solo leerlo
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (stored === 'en' || stored === 'es') return stored
+  } catch {}
   return navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en'
 }
 
@@ -23,7 +26,7 @@ export function LangProvider({ children }: { children: ReactNode }): JSX.Element
   const toggle = () => setLang(l => l === 'en' ? 'es' : 'en')
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, lang)
+    try { localStorage.setItem(STORAGE_KEY, lang) } catch {}
     document.documentElement.lang = lang
     document.title = translations[lang].meta.title
     document.querySelector('meta[name="description"]')

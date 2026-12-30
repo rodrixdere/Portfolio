@@ -1,17 +1,41 @@
 main {
   width: 100%;
+  overflow-anchor: none;
 }
 
 /* Cada wrapper de sección stacked necesita z-index creciente
    para que la que viene después tape a la anterior */
 [data-stack] {
-  position: relative;
-  transform-origin: center top; /* El scale se hace desde arriba — efecto natural */
-  will-change: transform;
+  position: sticky;
+  /* Se fija cuando su borde de abajo llega al de la pantalla. lvh: en el teléfono,
+     al esconderse la barra del navegador, no puede quedar un hueco abajo */
+  top: min(0px, calc(100vh - var(--h, 100vh)));
+  top: min(0px, calc(100lvh - var(--h, 100lvh)));
+  /* Lo que sube cada sección para esconder su corte bajo el nav */
+  --hide: max(0px, calc(var(--cut) + var(--edge) - var(--nav-h)));
 }
+/* Más alta que la pantalla en esa misma medida: si no, por abajo se ve la de atrás */
+[data-stack='true']:is(.cutLeft, .cutRight) > * {
+  min-height: calc(100vh + var(--hide));
+  min-height: calc(100lvh + var(--hide));
+  scroll-margin-top: calc(-1 * var(--hide));
+}
+/* La portada de proyectos es baja: se queda abajo y tapa solo un pedazo de Toolkit */
+[data-stack='partial'] {
+  --rest: calc(100vh - var(--h, 100vh));
+  --rest: calc(100svh - var(--h, 100svh));
+  top: var(--rest);
+}
+[data-stack='partial'] > * {
+  min-height: 0;
+  scroll-margin-top: max(-1 * var(--hide), var(--rest));
+}
+[data-stack][data-covered],
+[data-jump] [data-stack] { position: relative; top: 0; }
 
 [data-stack]:nth-child(1) { z-index: 1; }
 [data-stack]:nth-child(2) { z-index: 2; }
 [data-stack]:nth-child(3) { z-index: 3; }
 [data-stack]:nth-child(4) { z-index: 4; }
 [data-stack]:nth-child(5) { z-index: 5; }
+[data-stack]:nth-child(6) { z-index: 6; }

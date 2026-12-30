@@ -9,22 +9,19 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px var(--margin);
-  /* Arranca transparente sobre el hero y gana fondo al scrollear, para no
-     tapar el nombre grande de la portada */
-  background: transparent;
+  background: #000;
   border-bottom: 0.5px solid transparent;
   transition: background 0.25s ease, border-color 0.25s ease, padding 0.25s ease;
 }
 
-/* Negro sólido, no translúcido: el sitio alterna secciones oscuras y claras
-   y con blur queda una barra gris sucia sobre las claras */
 .navScrolled {
-  background: #000;
   border-bottom-color: #2a2a2a;
   padding: 11px var(--margin);
 }
 
 .logo {
+  padding: 8px 0;
+  margin: -8px 0;
   font-family: var(--font-mono);
   font-size: 13px;
   color: #b0b0b0;
@@ -83,7 +80,6 @@
   background: transparent;
   border: none;
   padding: 0;
-  cursor: none;
 }
 
 .bar {

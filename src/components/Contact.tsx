@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, FormEvent } from 'react'
-import { flushSync } from 'react-dom'
-import emailjs from '@emailjs/browser'
+import { createPortal, flushSync } from 'react-dom'
 import { useLang } from '../useLang'
+import { HiddenMark } from './Hunt'
+import { Riddles } from './Skins'
+import { Finale, Ghost } from './Symbols'
 import styles from './Contact.module.css'
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
@@ -55,14 +57,17 @@ export default function Contact() {
       return
     }
 
+    // Antes de 'sending', que deshabilita los campos y los deja fuera del FormData
+    const fields = Object.fromEntries(new FormData(formRef.current))
     setErrors({})
     setStatus('sending')
 
     try {
-      await emailjs.sendForm(
+      const { default: emailjs } = await import('@emailjs/browser')
+      await emailjs.send(
         import.meta.env.VITE_EMAILJS_SERVICE_ID,
         import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        formRef.current,
+        fields,
         import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
       )
       setStatus('success')
@@ -81,9 +86,17 @@ export default function Contact() {
 
   return (
     <section className={styles.contact} id="contact">
-      <div className={styles.inner}>
-        <span className={styles.label}>{t.contact.label}</span>
+      {/* Fuera de la sección: su transform centraría el cartel en ella y no en la pantalla */}
+      {createPortal(
+        <div role="status">
+          {status === 'success' && (
+            <p className={styles.victory}><span>{t.contact.victory}</span></p>
+          )}
+        </div>,
+        document.body,
+      )}
 
+      <div className={styles.inner}>
         <div className={styles.grid}>
           <div className={styles.left}>
             <h2 className={styles.heading}>{t.contact.heading}</h2>
@@ -91,7 +104,7 @@ export default function Contact() {
               <a href="mailto:rodrixdere@gmail.com" className={styles.link}>E-MAIL</a>
               <a href="https://github.com/rodrixdere" target="_blank" rel="noreferrer" className={styles.link}>GITHUB</a>
               <a href="https://www.linkedin.com/in/rodrigo-horvilleur-b575b8338" target="_blank" rel="noreferrer" className={styles.link}>LINKEDIN</a>
-              <a href="tel:+50660261200" className={styles.link}>PHONE</a>
+              <a href="tel:+50660261200" className={styles.link}>{t.contact.phone}</a>
             </div>
             <a href="/Rodrigo-Horvilleur-CV.pdf" download className={styles.cvBtn}>
               <span>{t.contact.cv}</span>
@@ -191,7 +204,12 @@ export default function Contact() {
             </form>
           </div>
         </div>
+        <Ghost of="luffy" />
+        <HiddenMark spot="contact" className={styles.mark} />
       </div>
+
+      <Finale />
+      <Riddles />
     </section>
   )
 }

@@ -1,0 +1,120 @@
+.wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wipe i { display: block; }
+
+/* ── ORIGINAL: baja una hoja en blanco ── */
+.sheet {
+  position: absolute;
+  inset: 0;
+  background: #f0efea;
+  animation: sheet 1.12s cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+@keyframes sheet {
+  0% { transform: translateY(-100%); }
+  42%, 58% { transform: none; }
+  100% { transform: translateY(100%); }
+}
+
+/* ── Explosión de Persona 5 y pétalos de One Piece ── */
+.blast,
+.blast canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ── SOUL EATER: la tarjeta de título ── */
+.night {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  animation: gone 1ms 0.94s forwards;
+}
+.glow,
+.ring {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+/* La cámara arranca pegada a la silueta y se aleja a golpes */
+.glow {
+  filter: drop-shadow(0 0 3vmin rgb(255 255 255 / 0.75));
+  animation: pull 0.88s both;
+}
+.glow i {
+  width: 64vmin;
+  aspect-ratio: 1;
+  background: #fff;
+  mask: url('/figures/sun.webp') center / contain no-repeat;
+}
+@keyframes pull {
+  0% { transform: translate(-60vmin, 150vmin) scale(9) rotate(-40deg); animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  32% { transform: translate(20vmin, 38vmin) scale(3.6) rotate(-16deg); }
+  58% { transform: translate(14vmin, 30vmin) scale(3.2) rotate(-12deg); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  100% { transform: none; }
+}
+.ring { animation: whirl 0.66s 0.24s cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes whirl {
+  from { transform: scale(0.1) rotate(-400deg); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: none; }
+}
+
+.soulFire {
+  --s: 21vmin;
+  position: absolute;
+  inset: 5vmin auto auto 5vmin;
+  width: var(--s);
+  aspect-ratio: 1;
+  background: url('/figures/sun.webp') center / contain no-repeat;
+}
+.soulFire:nth-of-type(4n + 1) { inset: 5vmin 5vmin auto auto; }
+.soulFire:nth-of-type(4n + 2) { inset: auto auto 5vmin 5vmin; }
+.soulFire:nth-of-type(4n + 3) { inset: auto 5vmin 5vmin auto; }
+
+.card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #f2203c;
+}
+.top { clip-path: polygon(0 0, 100% 0, 100% 30%, 0 70%); --go: -75%; }
+.bottom { clip-path: polygon(0 69.9%, 100% 29.9%, 100% 100%, 0 100%); --go: 75%; }
+.card { animation: cardIn 1ms 0.9s both, split 0.36s 1.56s cubic-bezier(0.7, 0, 0.8, 0.6) forwards; }
+@keyframes cardIn { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes split { to { transform: translateY(var(--go)); } }
+
+.ink {
+  width: 78vmin;
+  aspect-ratio: 1;
+  background: #000;
+  mask: url('/figures/sun-ink.webp') center / contain no-repeat;
+  animation: settle 0.3s 0.9s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+}
+@keyframes settle { from { transform: scale(1.18); } }
+
+/* El tajo que parte la tarjeta */
+.scythe {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  --a: 103% 27%;
+  --b: 103% 30.5%;
+  --c: -3% 71.5%;
+  --d: -3% 71%;
+  animation: shoot 0.12s 1.44s linear both, gone 1ms 1.6s forwards;
+}
+@keyframes shoot {
+  from { clip-path: polygon(var(--a), var(--b), var(--b), var(--a)); }
+  to { clip-path: polygon(var(--a), var(--b), var(--c), var(--d)); }
+}
+@keyframes gone { to { visibility: hidden; } }

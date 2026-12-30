@@ -1,0 +1,141 @@
+.mark {
+  position: absolute;
+  z-index: 3;
+  width: var(--mark, 180px);
+  height: var(--mark, 180px);
+  background: none;
+  border: none;
+}
+/* Se siente un poco antes de llegar al logo */
+.mark::before { content: ''; position: absolute; inset: -40px; }
+.mark:active { transform: scale(0.96); }
+.mark:focus-visible { outline: 2px solid currentColor; }
+
+/* El doble que el logo: ahí se reparte el polvo cuando está escondido */
+.dust {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+}
+
+.count {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  padding: 2px 10px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+  background: #000;
+  rotate: -6deg;
+}
+
+.prize {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 20px;
+  background: rgb(0 0 0 / 0.9);
+  border: none;
+  overflow: hidden auto;
+  perspective: 1600px;
+}
+.prize[open] {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 34px;
+}
+
+/* La tarjeta entra girando con el logo a la vista y se da vuelta para mostrar el mensaje */
+.flip {
+  display: grid;
+  width: min(680px, 88vw);
+  min-height: min(430px, 60vh);
+  transform-style: preserve-3d;
+  rotate: -4deg;
+  animation: deal 2.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.front,
+.back {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  background: repeating-radial-gradient(circle at 50% 50%, #000 0 46px, var(--red) 46px 104px);
+  box-shadow: 0 0 0 5px var(--red), 0 30px 60px rgb(0 0 0 / 0.6);
+}
+.front { display: grid; place-items: center; }
+.front img { width: min(300px, 56vw); height: auto; }
+
+.back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 34px 26px;
+  text-align: center;
+  transform: rotateY(180deg);
+}
+.to { font-size: clamp(24px, 4.6vw, 40px); }
+.line { font-size: clamp(17px, 2.7vw, 23px); }
+.sign { margin-top: 8px; font-size: clamp(20px, 3.4vw, 30px); }
+
+@keyframes deal {
+  /* Sin opacity: animarla aplana el 3D y la tarjeta no se da vuelta */
+  0% { transform: translateY(-120vh) rotateZ(-70deg) scale(1.5); }
+  35%, 58% { transform: rotateY(0deg); }
+  100% { transform: rotateY(180deg); }
+}
+
+.word { display: inline-block; margin: 0 0.24em; white-space: nowrap; }
+.letter {
+  display: inline-block;
+  padding: 0.04em 0.17em;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.12;
+  color: #000;
+  background: #fff;
+}
+.cut0 { rotate: -5deg; text-transform: uppercase; }
+.cut1 { color: #fff; background: #000; rotate: 4deg; }
+.cut2 { font-family: Georgia, serif; background: #e6e2d8; translate: 0 0.06em; }
+.cut3 { font-family: Impact, sans-serif; font-weight: 400; color: #fff; background: #1c1c1c; rotate: -3deg; text-transform: uppercase; }
+.cut4 { font-family: 'Courier New', monospace; font-weight: 700; background: #d9d9d9; rotate: 3deg; }
+.cut5 { font-family: Georgia, serif; font-weight: 700; color: #fff; background: #000; translate: 0 -0.05em; }
+.cut6 { font-family: Impact, sans-serif; font-weight: 400; color: var(--red); rotate: 2deg; }
+
+.actions { display: flex; gap: 12px; animation: show 0.4s 2.1s both; }
+.reply,
+.close {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 0 26px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  color: #fff;
+  border: 1px solid #777;
+  background: none;
+}
+.reply { background: var(--red); border-color: var(--red); }
+.reply:active,
+.close:active { transform: scale(0.98); }
+@keyframes show { from { opacity: 0; } }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip { animation: none; transform: rotateY(180deg); }
+  .actions { animation: none; }
+}

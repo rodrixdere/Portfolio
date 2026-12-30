@@ -19,14 +19,14 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Sección activa. Con las secciones apiladas y pineadas por GSAP el
+  // Sección activa. Con las secciones apiladas y fijas el
   // getBoundingClientRect no dice cuál se está viendo, así que se pregunta
-  // qué elemento está pintado en el centro de la pantalla.
+  // qué elemento está pintado un poco más abajo del centro.
   useEffect(() => {
     const pick = () => {
-      const el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)
+      const el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.65)
       const section = el?.closest('section[id]')
-      const id = section?.id
+      const id = section?.id === 'projects' ? 'work' : section?.id
       if (id && (SECTIONS as readonly string[]).includes(id)) setActive(id)
     }
     pick()
@@ -41,9 +41,7 @@ export default function Nav() {
   // (index.css) evita que aterricen debajo del nav
   return (
     <>
-      {/* Fondo sólido salvo sobre el hero. Solo con scrollY el nav quedaba
-          transparente en móvil y el texto de la sección se le encimaba. */}
-      <nav className={`${styles.nav} ${scrolled || active !== 'home' ? styles.navScrolled : ''}`}>
+      <nav className={`${styles.nav} ${scrolled || menuOpen || active !== 'home' ? styles.navScrolled : ''}`}>
         <a href="#home" className={styles.logo} onClick={close}>{t.nav.logo}</a>
 
         <div className={styles.navLinks}>

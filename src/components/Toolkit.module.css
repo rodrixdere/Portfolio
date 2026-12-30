@@ -1,50 +1,139 @@
 .toolkit {
+  overflow: clip;
+  position: relative;
   background: #0a0a0a;
-  padding: calc(var(--nav-h) + 26px) var(--margin) 80px;
-  border-top: 0.5px solid #111;
+  padding: calc(var(--cut) + 34px) var(--margin) 80px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
 .inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9a9a9a;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  display: block;
-  margin-bottom: 48px;
+  font-family: var(--font-display);
+  font-size: clamp(52px, 9vw, 132px);
+  font-weight: 900;
+  line-height: 0.95;
+  color: #fff;
+  margin-bottom: 18px;
+}
+
+.mark { top: calc(var(--cut) + 24px); right: 7vw; }
+
+.picker { margin-bottom: 28px; }
+
+.pickerHint {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 14px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip,
+.pickerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.chip {
+  letter-spacing: 0;
+  background: none;
+  border: 1px solid #666;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.chip:hover { border-color: #fff; }
+.chip:active { transform: scale(0.98); }
+.chip[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  clip-path: var(--panel-a);
+}
+.pickerLink { padding: 0 8px; }
+.pickerLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Lo que cruza la lista al elegir un proyecto: un tajo en Persona y una guadaña en Soul Eater */
+.slash {
+  display: none;
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+:global([data-skin='joker']) .slash,
+:global([data-skin='soul']) .slash { display: block; }
+.slash::before {
+  content: '';
+  position: absolute;
+}
+:global([data-skin='joker']) .slash::before {
+  inset: -10% -20%;
+  background: var(--accent);
+  transform: translateX(-130%) skewX(-18deg);
+  animation: slash 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+}
+@keyframes slash {
+  to { transform: translateX(130%) skewX(-18deg); }
+}
+:global([data-skin='soul']) .slash::before {
+  top: -10%;
+  right: 100%;
+  height: 120%;
+  aspect-ratio: 0.55;
+  border-radius: 50%;
+  box-shadow: inset -34px 0 0 var(--accent);
+  animation: scythe 0.7s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+@keyframes scythe {
+  from { transform: rotate(-28deg); }
+  to { transform: translateX(calc(100cqw + 200%)) rotate(24deg); }
 }
 
 .grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  border-left: 0.5px solid #222;
-  border-top: 0.5px solid #222;
+  gap: 0 72px;
 }
 
 .group {
-  padding: 40px 48px;
-  border-right: 0.5px solid #222;
-  border-bottom: 0.5px solid #222;
+  padding: 30px 0;
+  border-top: 1px solid #333;
   min-width: 0;
 }
 
 .groupTitle {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #cccccc;
-  letter-spacing: 0.18em;
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: #fff;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  margin-bottom: 24px;
-  font-weight: 400;
+  margin-bottom: 18px;
+  font-weight: 800;
 }
 
 .list {
@@ -55,15 +144,114 @@
 }
 
 .item {
+  min-width: 0;
+  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tool {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
-  opacity: 0.7;
-  transition: opacity 0.2s;
+  width: fit-content;
+  max-width: 100%;
 }
 
-.item:hover { opacity: 1; }
+/* Con un proyecto elegido: lo que usa se enciende y se adelanta, el resto baja */
+.item[data-lit='true'] { opacity: 1; transform: translateX(8px); }
+.item[data-lit='false'] { opacity: 0.22; }
+.item[data-lit='true'] .itemName { color: #fff; }
+.item[data-lit='true'] .iconWrap,
+.item:hover .iconWrap { color: var(--accent); }
+
+/* Original: se escribe solo, como en una terminal */
+:global([data-skin='base']) .item[data-lit='true'] .itemName {
+  animation: type 0.4s steps(10) calc(var(--n) * 50ms) both;
+}
+@keyframes type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+:global([data-skin='base']) .item[data-lit='true'] .tool::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 26px;
+  border-left: 8px solid #fff;
+  clip-path: inset(0 calc(100% - 8px) 0 0);
+  animation: caret 0.4s steps(10) calc(var(--n) * 50ms) both;
+}
+@keyframes caret {
+  from { transform: none; opacity: 1; }
+  99% { opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+
+/* Persona: cada nombre recibe su recorte rojo, como las opciones del menú */
+:global([data-skin='joker']) .item[data-lit='true'] .tool { isolation: isolate; animation: slam 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) calc(var(--n) * 45ms + 0.12s) both; }
+@keyframes slam {
+  from { transform: translateX(-22px) rotate(-9deg) scale(1.25); opacity: 0; }
+}
+:global([data-skin='joker']) .item[data-lit='true'] .tool::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -6px -14px -6px -10px;
+  background: var(--accent);
+  clip-path: polygon(0 18%, 97% 0, 100% 78%, 4% 100%);
+  transform-origin: 0 50%;
+  animation: cut 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--n) * 45ms + 0.12s) both;
+}
+@keyframes cut {
+  from { transform: scaleX(0); }
+}
+:global([data-skin='joker']) .item[data-lit='true']:nth-child(even) .tool::before { clip-path: polygon(3% 0, 100% 14%, 96% 100%, 0 84%); }
+:global([data-skin='joker']) .item[data-lit='true'] .iconWrap { color: var(--on-accent); }
+
+/* Soul Eater: el ícono gira como la guadaña y suelta un alma que se apaga */
+:global([data-skin='soul']) .item[data-lit='true'] .iconWrap { animation: spin 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--n) * 40ms + 0.15s) both; }
+@keyframes spin {
+  from { transform: rotate(-400deg) scale(0.2); }
+}
+:global([data-skin='soul']) .item[data-lit='true'] .tool::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--accent);
+  border-radius: 50% 0 50% 50%;
+  animation: soul 0.75s ease-out calc(var(--n) * 40ms + 0.3s) both;
+}
+@keyframes soul {
+  from { transform: rotate(-45deg) scale(0.3); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateY(-26px) rotate(-45deg) scale(1); opacity: 0; }
+}
+
+/* One Piece: se estira y vuelve, como goma */
+:global([data-skin='luffy']) .item[data-lit='true'] .tool {
+  transform-origin: 0 50%;
+  animation: rubber 0.75s ease-out calc(var(--n) * 45ms) both;
+}
+@keyframes rubber {
+  0% { transform: none; }
+  25% { transform: scale(1.45, 0.65); }
+  45% { transform: scale(0.84, 1.22); }
+  62% { transform: scale(1.12, 0.92); }
+  80% { transform: scale(0.97, 1.04); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item[data-lit='true'] { transform: none; }
+  .toolkit .slash { display: none; }
+  .toolkit .item[data-lit='true'] :is(.tool, .tool *),
+  .toolkit .item[data-lit='true'] .tool::before { animation: none !important; }
+  .toolkit .item[data-lit='true'] .tool::after { display: none; }
+  :global([data-skin='soul']) .toolkit .tool::before { display: none; }
+}
 
 .iconWrap {
   width: 16px;
@@ -80,7 +268,7 @@
 .itemName {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #c0c0c0;
+  color: #e0e0e0;
   letter-spacing: 0.04em;
   transition: color 0.2s;
   white-space: nowrap;
@@ -89,26 +277,12 @@
 }
 
 .item:hover .itemName { color: #fff; }
-.item:hover .iconWrap { color: #fff; }
 
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: 1fr;
-    border-left: none;
-    border-top: none;
   }
 
-  .group {
-    padding: 32px 0;
-    border-right: none;
-    border-left: none;
-    border-top: none;
-    border-bottom: 0.5px solid #222;
-  }
-
-  .group:first-child {
-    border-top: 0.5px solid #222;
-  }
 
   .list {
     grid-template-columns: repeat(2, 1fr);
@@ -120,17 +294,32 @@
   .toolkit {
     /* Sin min-height en móvil — la sección crece con el contenido */
     min-height: unset;
-    padding: 40px var(--margin) 60px;
+    padding: calc(var(--cut) + 34px) var(--margin) 170px;
   }
 
-  .list {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
+  .mark { --mark: 92px; inset: auto 34px 64px auto; }
+  .label { font-size: 14.6vw; }
+  .group { padding: 24px 0; }
+  .list { gap: 16px 12px; }
 
   .itemName {
     white-space: normal;
     overflow: visible;
     text-overflow: unset;
   }
+}
+
+/* ── CARA ORIGINAL: etiqueta chica y tabla con líneas ── */
+:global([data-skin='base']) .label {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  color: #b0b0b0;
+  margin-bottom: 28px;
+}
+
+@media (min-width: 901px) {
+  :global([data-skin='base']) .grid { gap: 0; border-left: 1px solid #222; border-top: 1px solid #222; }
+  :global([data-skin='base']) .group { padding: 32px 40px; border: solid #222; border-width: 0 1px 1px 0; }
 }
