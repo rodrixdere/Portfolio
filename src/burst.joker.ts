@@ -137,7 +137,17 @@ const join = (shapes: Path2D[]) => {
 }
 
 export default function joker(ctx: Ctx, W: number, H: number): Scene {
+  // En vertical la escena conserva su forma: va centrada a lo alto y la cámara la sigue a lo ancho
   const tall = H > W
+  const [sceneW, sceneH] = tall ? [W * 1.82, W * 1.82 * 0.5625] : [W, H]
+  const top = (H - sceneH) / 2
+  // La cinta entra y sale por el borde de la pantalla, no por el de la escena
+  const road = RIBBON.map((joint, i): (typeof RIBBON)[number] => {
+    const near = RIBBON[i === 0 ? 1 : i - 1]
+    if (!tall || (i && i < RIBBON.length - 1)) return joint
+    const far = (a: Point, b: Point): Point => [mix(a[0], b[0], 2), mix(a[1], b[1], 2)]
+    return [joint[0], far(near[1], joint[1]), far(near[2], joint[2])]
+  })
   const [red, shine] = [star(), glint()]
   const drawings = CLOUDS.map(([frame, list]) => ({ frame, shape: join(list.map((one) => trace(points(one), true))) }))
   const [blast, burst] = [BLAST, BURST].map((list) => join(list.map((one) => shape(points(one)))))
@@ -172,12 +182,12 @@ export default function joker(ctx: Ctx, W: number, H: number): Scene {
       c.restore()
     }
     const fill = ctx.createPattern(tile, 'repeat')!
-    fill.setTransform({ a: w / tile.width, b: 0, c: 0, d: h / tile.height, e: 0, f: 0 })
+    fill.setTransform(new DOMMatrix().scale(w / tile.width, h / tile.height))
     return fill
   })()
 
   // En vertical entra solo una parte del ancho: la izquierda cuando llega, la derecha cuando se va
-  const wide = tall ? W / 600 : W / 960
+  const wide = tall ? H / 594 : W / 960
   const wipe = (shape: Path2D, shadow: Point, leaving = false) => {
     const frame = new DOMMatrix([wide, 0, 0, H / 540, leaving ? W - 960 * wide : 0, 0])
     for (const [dx, dy] of [shadow, [shadow[0] / 2, shadow[1] / 2]]) {
@@ -197,10 +207,10 @@ export default function joker(ctx: Ctx, W: number, H: number): Scene {
     const f = t * FPS
     const k = CAMERA.findIndex(([frame]) => frame > f)
     const [[f0, x0], [f1, x1]] = [CAMERA[k - 1], CAMERA[k]]
-    // En vertical se ve menos a lo ancho: la cámara arranca más a la derecha y alcanza a la punta
-    const shift = mix(x0, x1, (f - f0) / (f1 - f0)) + (tall ? mix(-100, 8, Math.min(1, f / 5)) : 0)
-    const place = ([x, y]: Point): Point => [((x + shift) / (tall ? 240 : 364)) * W, (y / 205) * H]
-    const joints = RIBBON.map(([frame, left, right]) => ({ frame, left: place(left), right: place(right) }))
+    const shift = mix(x0, x1, (f - f0) / (f1 - f0))
+    const pan = tall ? W * (f < 2.6 ? mix(-0.64, 0, f / 2.6) : mix(0, -0.126, clamp((f - 7) / 11))) : 0
+    const place = ([x, y]: Point): Point => [((x + shift) / 364) * sceneW + pan, top + (y / 205) * sceneH]
+    const joints = road.map(([frame, left, right]) => ({ frame, left: place(left), right: place(right) }))
     const next = joints.findIndex(({ frame }) => frame > f)
     const done = joints.slice(0, next < 0 ? undefined : next)
     if (next > 0) {
@@ -245,11 +255,10 @@ export default function joker(ctx: Ctx, W: number, H: number): Scene {
     const f = Math.floor((t - BOOM) * FPS + 0.01)
     if (f < 0 || t > FULL) return
     ctx.save()
-    const s = tall ? W / 370 : Math.max(W / 960, H / 540)
-    ctx.translate(tall ? W / 2 : 0, H * (tall ? 0.6 : 0.5))
-    // En vertical se estira apenas, para que llene el alto
-    ctx.scale(s, tall ? s * 1.15 : s)
-    ctx.translate(tall ? -290 : 0, tall ? -315 : -270)
+    const s = Math.max(sceneW / 960, sceneH / 540)
+    ctx.translate(tall ? W * -0.126 : 0, H / 2)
+    ctx.scale(s, s)
+    ctx.translate(0, -270)
 
     const big = at(BIG, f)
     if (big) {
