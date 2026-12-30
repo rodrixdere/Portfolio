@@ -18,6 +18,9 @@ const IMAGES: Record<Secret, string> = {
   luffy: '/figures/sunny.webp',
 }
 
+// El de Sobre mí se turna entre asomarse abajo y salir centrado
+const LOW = Math.random() < 0.5
+
 // Símbolo de fondo de una sección. En la original hay uno de cada cara, como pista;
 // en las demás solo queda el propio, en Sobre mí
 export function Ghost({ of, home }: { of: Secret; home?: boolean }) {
@@ -28,10 +31,11 @@ export function Ghost({ of, home }: { of: Secret; home?: boolean }) {
   // El sol rueda con el scroll; los otros apenas se mecen
   useEffect(() => {
     if (!ref.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const center = home ? -50 : 0
     const turn = shown === 'soul' ? 45 : 7
     const tween = gsap.fromTo(
       ref.current,
-      { rotate: -turn },
+      { rotate: -turn, xPercent: center, yPercent: center },
       {
         rotate: turn,
         ease: 'none',
@@ -42,9 +46,9 @@ export function Ghost({ of, home }: { of: Secret; home?: boolean }) {
       tween.scrollTrigger?.kill()
       tween.kill()
     }
-  }, [shown])
+  }, [shown, home])
 
-  return shown && <img key={shown} ref={ref} src={IMAGES[shown]} alt="" loading="lazy" className={`${styles.ghost} ${home ? styles.home : styles[shown]}`} />
+  return shown && <img key={shown} ref={ref} src={home || shown !== 'joker' ? IMAGES[shown] : '/figures/hat-ink.webp'} alt="" loading="lazy" className={`${styles.ghost} ${home ? styles.home : styles[shown]} ${home && LOW ? styles.low : ''}`} />
 }
 
 // Con qué cierra la página cada cara

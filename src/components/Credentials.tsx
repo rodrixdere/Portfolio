@@ -1,4 +1,5 @@
 import { Lang } from '../i18n'
+import { Ghost } from './Symbols'
 import { useLang } from '../useLang'
 import styles from './Credentials.module.css'
 
@@ -47,6 +48,7 @@ export default function Credentials() {
     <div className={styles.credentials} id="education">
       <span className={styles.label}>{t.work.educationLabel}</span>
       <div className={styles.grid}>
+        <Ghost of="joker" />
         {credentials.map((c) => (
           <div key={c.title.en} className={styles.item}>
             <span className={styles.title}>{c.title[lang]}</span>

@@ -16,10 +16,8 @@ export interface Translations {
   hero: {
     title: string
     desc: string
-    logs: string
     cv: string
     available: string
-    localTime: string
   }
   about: {
     hi: string
@@ -72,10 +70,8 @@ export const translations: Record<Lang, Translations> = {
     hero: {
       title: 'Full-Stack Software Engineer',
       desc: 'I build complete web applications and then operate them in production, including the Linux infrastructure underneath. Node.js, Python/FastAPI, React, Next.js, PostgreSQL, Docker. Based in Costa Rica.',
-      logs: 'PROJECT LOGS →',
       cv: '↓ DOWNLOAD CV',
       available: 'OPEN TO FULL-TIME SOFTWARE ENGINEER ROLES',
-      localTime: 'LOCAL TIME',
     },
     about: {
       hi: 'ABOUT',
@@ -150,10 +146,8 @@ export const translations: Record<Lang, Translations> = {
     hero: {
       title: 'Ingeniero de Software Full-Stack',
       desc: 'Construyo aplicaciones web completas y después las opero en producción, incluida la infraestructura Linux por debajo. Node.js, Python/FastAPI, React, Next.js, PostgreSQL, Docker. Trabajo desde Costa Rica.',
-      logs: 'VER PROYECTOS →',
       cv: '↓ DESCARGAR CV',
       available: 'DISPONIBLE PARA PUESTOS DE INGENIERO DE SOFTWARE',
-      localTime: 'HORA LOCAL',
     },
     about: {
       hi: 'SOBRE',

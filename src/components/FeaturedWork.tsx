@@ -17,9 +17,9 @@ interface Project {
   /* Nombres tal como salen en Toolkit: ahí se encienden al elegir el proyecto */
   stack: string[];
   url: string;
-  /* Screenshot estático en /public/projects/ — se usa en vez del iframe
-     cuando el sitio no puede embeberse (X-Frame-Options, caídas, etc.) */
-  image?: string;
+  /* Nombre del recorrido grabado en /public/projects/ (.mp4 y su portada .webp).
+     Va en vez del iframe: pesa mucho menos y no depende de que el sitio se deje embeber */
+  video?: string;
   /* El proyecto no es un sitio web — no hay nada que embeber en la preview */
   noPreview?: boolean;
   /* Reemplaza al hostname en la barra del navegador */
@@ -132,10 +132,10 @@ export const projects: Project[] = [
   {
     num: "02",
     name: "iKS",
-    stack: ["Astro", "HTML & CSS", "TypeScript", "Groq API", "Cloudflare", "Git / GitHub"],
+    stack: ["Astro", "HTML & CSS", "TypeScript", "D3.js", "Groq API", "Contentful", "Cloudflare", "Git / GitHub"],
     tags: "FREELANCE / ASTRO · TYPESCRIPT · CLOUDFLARE WORKERS · GROQ API",
     url: "https://iks.services",
-    image: "/projects/iks.webp",
+    video: "iks",
     desc: {
       en: "Bilingual website for a Costa Rican recruiting firm. I designed and built it on my own. Vacancies come from the system the firm already uses, get translated automatically with a second model checking each line, and the site updates itself when one opens or closes.",
       es: "Sitio bilingüe para una firma costarricense de reclutamiento, diseñado y construido por mi cuenta. Las vacantes salen del sistema que la firma ya usa, se traducen solas con un segundo modelo que revisa cada línea, y el sitio se actualiza cuando una abre o cierra.",
@@ -161,6 +161,7 @@ export const projects: Project[] = [
     stack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "OAuth", "Cloudflare", "GitHub Actions", "Vitest", "Git / GitHub"],
     tags: "FRONTEND / NEXT.JS · REACT · TYPESCRIPT · TAILWIND",
     url: "https://cobble-lab.com",
+    video: "cobble",
     desc: {
       en: "Community tool for a Cobblemon server, combining a Pokédex, team builder and type analysis in one place. Built and deployed independently as a fast, fully static web application.",
       es: "Herramienta para la comunidad de un servidor de Cobblemon que reúne Pokédex, armador de equipos y análisis de tipos en un solo lugar. Construida y desplegada por mi cuenta como una aplicación web totalmente estática y rápida.",
@@ -169,12 +170,13 @@ export const projects: Project[] = [
   {
     num: "05",
     name: "PYPMEDIACR",
-    stack: ["React", "TypeScript", "Tailwind CSS", "Vite", "GSAP", "Leaflet", "Vercel", "Git / GitHub"],
+    stack: ["React", "TypeScript", "Vite", "GSAP", "Leaflet", "Vercel", "Git / GitHub"],
     tags: "FRONTEND / REACT · TYPESCRIPT",
     url: "https://pypmedia.vercel.app/",
+    video: "pyp",
     desc: {
-      en: "Showcase website for a Costa Rican digital-signage company, focused on presenting their services and portfolio through a modern, motion-driven interface. Designed, built and deployed independently.",
-      es: "Sitio para una empresa costarricense de cartelería digital, enfocado en presentar sus servicios y su portafolio con una interfaz moderna y con movimiento. Diseñado, construido y desplegado por mi cuenta.",
+      en: "Website for a Costa Rican digital-signage company. Instead of describing the screens, it lets visitors use one: take a ticket and hear it called, change a price on three screens at once, or pick up a pair of glasses and see them on display. Designed and built on my own.",
+      es: "Sitio de una empresa costarricense de cartelería digital. En vez de describir las pantallas, deja usar una: sacar una ficha y oír que la llaman, cambiar un precio en tres pantallas a la vez o tocar unos lentes y verlos en pantalla. Diseñado y construido por mi cuenta.",
     },
   },
 ];
@@ -186,11 +188,46 @@ const PREVIEW_H = 900;
 const LENS_SIZE = 180;
 const TOUCH = window.matchMedia("(hover: none)").matches;
 
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// El video se baja y corre solo mientras la card está en pantalla
+function PreviewVideo({ name }: { name: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return el.pause();
+      el.poster = `/projects/${name}.webp`;
+      // En ahorro de batería el navegador rechaza el play: queda la portada
+      if (!REDUCED) el.play().catch(() => {});
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [name]);
+
+  return (
+    <video
+      ref={ref}
+      src={`/projects/${name}.mp4`}
+      width={PREVIEW_W}
+      height={PREVIEW_H}
+      className={styles.shot}
+      preload="none"
+      muted
+      loop
+      playsInline
+      aria-hidden="true"
+      tabIndex={-1}
+    />
+  );
+}
+
 function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
   const vpRef = useRef<HTMLDivElement>(null);
   const [moved, setLens] = useState<{ x: number; y: number } | null>(null);
   const [vp, setVp] = useState({ w: 0, h: 0 });
-  const [imgFailed, setImgFailed] = useState(false);
 
   // Medir el viewport de la card (escala del iframe y clip del lente)
   useEffect(() => {
@@ -232,8 +269,6 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
     ? `path("M0 0H${vp.w}V${vp.h}H0Z M${(lens.x - R).toFixed(1)} ${lens.y.toFixed(1)}a${R} ${R} 0 1 0 ${lensSize} 0a${R} ${R} 0 1 0 -${lensSize} 0Z")`
     : undefined;
 
-  const showImage = !!project.image && !imgFailed;
-
   return (
     <a
       href={project.url}
@@ -256,7 +291,7 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
         </span>
         <span className={styles.chromeUrl}>{chromeText}</span>
         {/* El punto verde solo si de verdad se está embebiendo el sitio */}
-        {hasPreview && !showImage && (
+        {hasPreview && !project.video && (
           <span className={styles.chromeLive}>
             <span className={styles.liveDot} />
             {lang === "es" ? "EN LÍNEA" : "LIVE"}
@@ -268,22 +303,13 @@ function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
         {/* Fondo tipográfico — visible mientras carga el iframe, y estado
             definitivo de los proyectos que no son un sitio web */}
         <div className={styles.placeholder} aria-hidden={!project.diagram}>
-          <span className={styles.phNum}>({project.num})</span>
           {project.diagram ?? <span className={styles.phName}>{project.name}</span>}
           <span className={styles.phTags}>{project.tags}</span>
         </div>
 
         {hasPreview &&
-          (showImage ? (
-            <img
-              src={project.image}
-              alt=""
-              width={PREVIEW_W}
-              height={PREVIEW_H}
-              className={styles.shot}
-              loading="lazy"
-              onError={() => setImgFailed(true)}
-            />
+          (project.video ? (
+            <PreviewVideo name={project.video} />
           ) : (
             scale > 0 && (
               <iframe
@@ -341,7 +367,6 @@ export function WorkIntro() {
       <nav className={styles.index} aria-label={t.work.indexLabel}>
         {projects.map((p) => (
           <a key={p.num} href={`#project-${p.num}`} className={styles.indexItem}>
-            <span className={styles.indexNum}>{p.num}</span>
             <span className={styles.indexName}>{p.name}</span>
             <span className={styles.indexTag}>{p.tags.split(" / ")[0]}</span>
           </a>
@@ -365,7 +390,6 @@ export default function FeaturedWork() {
         >
           {/* Bookmark — queda fijado arriba cuando el siguiente proyecto lo cubre */}
           <div className={styles.bookmark}>
-            <span className={styles.bookmarkNum}>({p.num})</span>
             <span className={styles.bookmarkName}>{p.name}</span>
           </div>
 

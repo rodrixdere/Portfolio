@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import ParticleCanvas from './ParticleCanvas'
 import { useLang } from '../useLang'
 import { SKINS } from '../skins'
@@ -7,18 +7,10 @@ import styles from './Hero.module.css'
 
 export default function Hero() {
   const { t } = useLang()
-  const [time, setTime] = useState('')
   const { skin } = useSkin()
   const { figure, tint } = SKINS[skin]
   const nameRef = useRef<HTMLDivElement>(null)
   const descRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString('en-US', { hour12: false }))
-    tick()
-    const id = setInterval(tick, 1000)
-    return () => clearInterval(id)
-  }, [])
 
   return (
     <section className={styles.hero} id="home">
@@ -38,7 +30,7 @@ export default function Hero() {
       <div className={styles.desc} ref={descRef}>
         <p>{t.hero.desc}</p>
         <div className={styles.descActions}>
-          <a href="#work" className={styles.projectLogs}>{t.hero.logs}</a>
+          <a href="#work" className={styles.projectLogs}>{t.nav.work} →</a>
           <a href="/Rodrigo-Horvilleur-CV.pdf" target="_blank" rel="noopener noreferrer" className={styles.cvBtn}>
             {t.hero.cv}
           </a>
@@ -50,7 +42,6 @@ export default function Hero() {
           <span className={styles.greenDot} />
           <span>{t.hero.available}</span>
         </div>
-        <div className={styles.clock}>{t.hero.localTime} {time}</div>
       </div>
     </section>
   )

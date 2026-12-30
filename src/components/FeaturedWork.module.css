@@ -55,12 +55,6 @@
 .indexItem:nth-child(even) { clip-path: var(--panel-b); }
 .indexItem:hover { transform: translateY(-6px) rotate(-1.5deg); background: var(--pop); color: var(--on-accent); }
 
-.indexNum {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.05em;
-}
-
 .indexName {
   font-family: 'Barlow Condensed', sans-serif;
   font-size: 26px;
@@ -136,12 +130,6 @@
   gap: 14px;
   padding: 7px var(--margin) 0;
   color: #fff;
-}
-
-.bookmarkNum {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.05em;
 }
 
 .bookmarkName {
@@ -302,7 +290,7 @@
   pointer-events: none; /* la card entera es el link; el lente sigue al mouse */
 }
 
-/* Screenshot estático (fallback cuando el sitio no se puede embeber) */
+/* Recorrido grabado del sitio */
 .shot {
   position: absolute;
   inset: 0;
@@ -345,13 +333,6 @@
     repeating-linear-gradient(0deg, transparent, transparent 39px, #161616 39px, #161616 40px),
     repeating-linear-gradient(90deg, transparent, transparent 39px, #161616 39px, #161616 40px),
     #0d0d0d;
-}
-
-.phNum {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #9a9a9a;
-  letter-spacing: 0.1em;
 }
 
 .phName {

@@ -12,10 +12,13 @@
   top: 50%;
   left: 24%;
   width: min(62vw, 120vh);
-  translate: -50% -50%;
-  opacity: 0.08;
+  opacity: 0.06;
 }
-.joker { top: 90px; right: 6vw; width: min(24vw, 340px); }
+.low { top: 92%; }
+@media (prefers-reduced-motion: reduce) {
+  .home { translate: -50% -50%; }
+}
+.joker { right: 0; top: 10px; width: 82px; aspect-ratio: 358 / 360; opacity: 0.16; }
 .luffy { right: 6vw; bottom: 12px; width: 150px; }
 
 .finale {
@@ -30,9 +33,16 @@
 }
 .around { top: -30%; }
 
+@media (max-width: 1200px) {
+  .joker { top: 78px; width: 60px; }
+}
+@media (max-width: 900px) {
+  .joker { top: auto; bottom: 0; width: 76px; }
+}
+
 @media (max-width: 600px) {
   .home { width: 150vw; top: 38%; left: 60%; }
-  .joker { top: auto; bottom: 30px; right: 20px; width: 130px; }
+  .low { top: 64%; }
   .luffy { right: 20px; width: 110px; }
   .finale { height: clamp(400px, 118vw, 500px); margin-bottom: 110px; }
   /* Arriba queda lugar para el último logo escondido */

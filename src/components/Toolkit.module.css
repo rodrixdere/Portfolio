@@ -263,11 +263,9 @@
   color: #c8c8c8;
 }
 
-.iconSvg { width: 100%; height: 100%; }
-
 .itemName {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: #e0e0e0;
   letter-spacing: 0.04em;
   transition: color 0.2s;
